@@ -235,6 +235,7 @@
       font-weight: 800;
       margin-bottom: 12px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -395,6 +396,22 @@
 
     .btn-secondary:hover {
       border-color: var(--gold);
+    }
+
+    .btn-pdf {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-pdf:hover {
+      background: var(--gold);
+      color: #0f172a;
     }
 
     .btn-danger {
@@ -607,13 +624,13 @@
 
     <div class="mission-bar">
       <span>🎯 Objetivo: <strong>Gerar lucros, renda e rentabilidade</strong> com disciplina diária</span>
-      <span class="pill-auto">⚡ Rateio 100% Automático (61,66% em 8 Caixinhas)</span>
+      <span class="pill-auto" id="storageStatus">🔒 Salvamento Permanente Ativo (IndexedDB + Local)</span>
     </div>
   </header>
 
   <main class="container">
 
-    <!-- Barra de Filtro de Data e Mês -->
+    <!-- Barra de Filtro de Data e Ações Rápidas -->
     <div class="toolbar">
       <div class="toolbar-group">
         <label for="filterDate">📅 Dia:</label>
@@ -623,6 +640,7 @@
       </div>
       <div class="toolbar-group">
         <button class="btn-secondary" id="btnToday">Hoje</button>
+        <button class="btn-pdf" id="btnDownloadPDFTop">📄 Baixar PDF</button>
         <button class="btn-secondary" id="btnInstall" style="display:none; border-color: var(--gold); color: var(--gold);">📲 Instalar App</button>
       </div>
     </div>
@@ -693,7 +711,7 @@
           <div class="preview-grid" id="previewGrid"></div>
 
           <button type="submit" class="btn-primary">
-            ✅ Registrar Entrada e Distribuir Automaticamente nas 8 Caixinhas
+            ✅ Registrar Entrada e Salvar Automaticamente nas 8 Caixinhas
           </button>
         </form>
       </div>
@@ -735,7 +753,10 @@
       <div class="card">
         <div class="card-title">
           <span>📋 Histórico de Lançamentos Diários (Mês Selecionado)</span>
-          <button class="btn-secondary" id="btnExportCSV">📥 Exportar Excel (CSV)</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-pdf" id="btnDownloadPDFExtrato">📄 Baixar Relatório em PDF</button>
+            <button class="btn-secondary" id="btnExportCSV">📥 Exportar Excel (CSV)</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -765,12 +786,9 @@
     <!-- ABA 4: BANCO DE DADOS & BACKUP -->
     <section id="tab-regras" class="tab-panel">
       <div class="card">
-        <div class="card-title">🗄️ Estrutura das 3 Tabelas Relacionais (Banco de Dados Local)</div>
+        <div class="card-title">🗄️ Estrutura das 3 Tabelas Relacionais & Persistência Blindada</div>
         <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
-          O sistema opera 100% offline usando <strong>localStorage</strong> estruturado em três tabelas interligadas:
-          <strong>1. Cadastro de Áreas e Regras</strong> (percentuais fixos e metas mensais),
-          <strong>2. Lançamentos Diários</strong> (entrada bruta e combustível manual) e
-          <strong>3. Movimentações das Caixinhas</strong> (rateio automático vinculado por ID do lançamento).
+          Todos os registros são gravados simultaneamente no <strong>IndexedDB</strong> e no <strong>localStorage</strong> com solicitação de armazenamento persistente do dispositivo, garantindo que <strong>nada se perca mesmo ao fechar ou sair do aplicativo</strong>.
         </p>
 
         <div class="table-wrap">
@@ -790,11 +808,12 @@
       </div>
 
       <div class="card">
-        <div class="card-title">💾 Backup, Restauração & Segurança de Dados</div>
+        <div class="card-title">💾 Relatório PDF, Backup & Segurança de Dados</div>
         <div style="display:flex; flex-wrap:wrap; gap:10px;">
-          <button class="btn-secondary" id="btnBackupJSON">⬇️ Baixar Backup (.JSON)</button>
+          <button class="btn-pdf" id="btnDownloadPDFBackup">📄 Baixar Relatório Mensal em PDF</button>
+          <button class="btn-secondary" id="btnBackupJSON">⬇️ Baixar Cópia de Segurança (.JSON)</button>
           <label class="btn-secondary" style="cursor:pointer;">
-            ⬆️ Restaurar Backup (.JSON)
+            ⬆️ Restaurar Cópia (.JSON)
             <input type="file" id="inputRestoreJSON" accept=".json" style="display:none;" />
           </label>
           <button class="btn-danger" id="btnResetAll">🗑️ Zerar Todos os Dados</button>
@@ -804,7 +823,7 @@
 
   </main>
 
-  <div class="toast" id="toast">Lançamento registrado com sucesso!</div>
+  <div class="toast" id="toast">Lançamento salvo permanentemente!</div>
 
   <script>
     // =========================================================================
@@ -835,7 +854,7 @@
 
       if ("serviceWorker" in navigator) {
         const swCode = `
-          const CACHE_NAME = 'miter-taxi-v1';
+          const CACHE_NAME = 'miter-taxi-v3';
           self.addEventListener('install', e => self.skipWaiting());
           self.addEventListener('activate', e => e.waitUntil(clients.claim()));
           self.addEventListener('fetch', e => {
@@ -846,6 +865,16 @@
         `;
         const swBlob = new Blob([swCode], { type: "application/javascript" });
         navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+
+      // Solicita ao navegador/sistema operacional que nunca apague os dados salvos
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().then(granted => {
+          const el = document.getElementById("storageStatus");
+          if (el && granted) {
+            el.textContent = "🔒 Memória Protegida (Dados Nunca São Apagados ao Sair)";
+          }
+        }).catch(() => {});
       }
 
       let deferredPrompt;
@@ -865,9 +894,11 @@
     })();
 
     // =========================================================================
-    // 2. BANCO DE DADOS RELACIONAL (TABELA 1: REGRAS | TABELA 2: ENTRADAS | TABELA 3: RATEIOS)
+    // 2. BANCO DE DADOS RELACIONAL COM DUPLA PERSISTÊNCIA (INDEXEDDB + LOCALSTORAGE)
     // =========================================================================
     const STORAGE_KEY = "miter_taxi_db_v3";
+    const IDB_NAME = "MiterTaxiPermanentDB";
+    const IDB_STORE = "appState";
 
     const TABELA_AREAS_REGRAS = [
       { id: "reserva", nome: "Caixa Reserva", pct: 5.0, metaMensal: null, cor: "#10b981", desc: "5% ao dia retirado do caixa empresa para reserva." },
@@ -880,11 +911,7 @@
       { id: "prolabore", nome: "Pró-labore / Reinvestimento", pct: 25.0, metaMensal: null, cor: "#8b5cf6", desc: "25% ao dia destinado e reinvestido na empresa." }
     ];
 
-    function loadDB() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
+    function defaultDB() {
       return {
         areas: TABELA_AREAS_REGRAS,
         entradas: [],
@@ -892,11 +919,81 @@
       };
     }
 
-    function saveDB(db) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject("IndexedDB indisponível");
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains(IDB_STORE)) {
+            idb.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
     }
 
-    let db = loadDB();
+    async function saveToIDB(data) {
+      try {
+        const idb = await openIDB();
+        const tx = idb.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(data, STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    async function loadFromIDB() {
+      try {
+        const idb = await openIDB();
+        return await new Promise((resolve) => {
+          const tx = idb.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadDBSync() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return defaultDB();
+    }
+
+    function saveDB(database) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
+      } catch (e) {}
+      saveToIDB(database);
+    }
+
+    let db = loadDBSync();
+
+    // Sincroniza e recupera do IndexedDB caso o localStorage tenha sido limpo pelo sistema
+    (async function hydratePermanentDB() {
+      const idbData = await loadFromIDB();
+      if (idbData && Array.isArray(idbData.entradas)) {
+        if (idbData.entradas.length > db.entradas.length) {
+          db = idbData;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+          renderAll();
+        } else if (db.entradas.length > 0) {
+          saveToIDB(db);
+        }
+      } else if (db.entradas.length > 0) {
+        saveToIDB(db);
+      }
+    })();
+
+    // Garante gravação imediata antes de fechar ou minimizar o app
+    window.addEventListener("beforeunload", () => saveDB(db));
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") saveDB(db);
+    });
 
     // =========================================================================
     // 3. UTILITÁRIOS DE FORMATAÇÃO E DATAS
@@ -1022,7 +1119,7 @@
       inputCombustivel.value = "";
       updatePreview();
       renderAll();
-      showToast("✅ Entrada e 8 caixinhas registradas automaticamente!");
+      showToast("✅ Salvo permanentemente! Mesmo saindo do app, tudo fica guardado.");
     });
 
     function excluirEntrada(entradaId) {
@@ -1170,7 +1267,7 @@
     }
 
     // =========================================================================
-    // 6. GRÁFICOS NATIVOS EM CANVAS (100% OFFLINE, SEM DEPENDÊNCIAS EXTERNAS)
+    // 6. GRÁFICOS NATIVOS EM CANVAS (100% OFFLINE)
     // =========================================================================
     function renderCharts(totaisPorAreaMes, entradasMes) {
       const c1 = document.getElementById("chartCaixinhas");
@@ -1260,7 +1357,160 @@
     }
 
     // =========================================================================
-    // 7. ABAS, EXPORTAÇÃO CSV E BACKUP JSON
+    // 7. GERADOR DE RELATÓRIO EM PDF (IMPRESSÃO / SALVAR PDF NATIVO)
+    // =========================================================================
+    function gerarRelatorioPDF() {
+      const mes = filterMonth.value;
+      const lista = [...db.entradas.filter(e => e.data.startsWith(mes))].sort((a, b) => a.data.localeCompare(b.data));
+
+      const sumField = (arr, f) => arr.reduce((acc, i) => acc + (Number(i[f]) || 0), 0);
+      const brutoMes = sumField(lista, "bruto");
+      const combMes = sumField(lista, "combustivel");
+      const caixasMes = sumField(lista, "totalCaixas");
+      const liqMes = sumField(lista, "liquido");
+
+      const resumoCaixasHTML = TABELA_AREAS_REGRAS.map(area => {
+        const total = db.rateios
+          .filter(r => r.data.startsWith(mes) && r.areaId === area.id)
+          .reduce((a, b) => a + b.valor, 0);
+        const metaInfo = area.metaMensal ? ` (Meta: ${brl(area.metaMensal)})` : "";
+        return `
+          <tr>
+            <td><strong>${area.nome}</strong></td>
+            <td>${String(area.pct).replace(".", ",")}%</td>
+            <td>${brl(total)}${metaInfo}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const linhasExtratoHTML = lista.length
+        ? lista.map(ent => {
+            const g = (id) => {
+              const r = db.rateios.find(x => x.entradaId === ent.id && x.areaId === id);
+              return brl(r ? r.valor : 0);
+            };
+            return `
+              <tr>
+                <td>${ent.data.split("-").reverse().join("/")}</td>
+                <td><strong>${brl(ent.bruto)}</strong></td>
+                <td>${brl(ent.combustivel)}</td>
+                <td>${g("reserva")}</td>
+                <td>${g("cartoes")}</td>
+                <td>${g("seguro")}</td>
+                <td>${g("das")}</td>
+                <td>${g("clenilson")}</td>
+                <td>${g("carla")}</td>
+                <td>${g("carro")}</td>
+                <td>${g("prolabore")}</td>
+                <td><strong>${brl(ent.liquido)}</strong></td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="12" style="text-align:center;">Nenhum lançamento registrado neste mês.</td></tr>`;
+
+      const win = window.open("", "_blank");
+      if (!win) {
+        alert("Permita pop-ups no navegador para abrir e baixar o PDF.");
+        return;
+      }
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Relatório Miter Táxi - ${mes}</title>
+          <style>
+            @page { size: landscape; margin: 12mm; }
+            body { font-family: Arial, sans-serif; color: #111827; font-size: 11px; }
+            .header { display: flex; justify-content: space-between; border-bottom: 2px solid #d97706; padding-bottom: 10px; margin-bottom: 14px; }
+            .header h1 { margin: 0; font-size: 18px; color: #0f172a; }
+            .header p { margin: 2px 0; color: #374151; }
+            .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+            .kpi { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; }
+            .kpi span { display: block; font-size: 10px; color: #475569; text-transform: uppercase; }
+            .kpi strong { font-size: 14px; color: #0f172a; }
+            h2 { font-size: 13px; margin: 14px 0 6px; color: #0f172a; border-left: 4px solid #d97706; padding-left: 8px; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+            th, td { border: 1px solid #cbd5e1; padding: 6px; text-align: left; }
+            th { background: #0f172a; color: #fff; font-size: 10px; }
+            tr:nth-child(even) td { background: #f8fafc; }
+            .footer { margin-top: 16px; font-size: 10px; color: #64748b; text-align: right; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div>
+              <h1>MITER TÁXI — DEMONSTRATIVO FINANCEIRO & CAIXINHAS</h1>
+              <p><strong>CNPJ:</strong> 42.661.028/0001-10 | <strong>Período:</strong> ${mes}</p>
+            </div>
+            <div style="text-align:right;">
+              <p><strong>Proprietário:</strong> Clenilson Miter</p>
+              <p><strong>Sócia (Contadora Parceira & Téc. Sistemas):</strong> Carla Miter</p>
+            </div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi"><span>Entrada Bruta no Mês</span><strong>${brl(brutoMes)}</strong></div>
+            <div class="kpi"><span>Combustível no Mês</span><strong>${brl(combMes)}</strong></div>
+            <div class="kpi"><span>Total Caixinhas (61,66%)</span><strong>${brl(caixasMes)}</strong></div>
+            <div class="kpi"><span>Saldo Líquido Operacional</span><strong>${brl(liqMes)}</strong></div>
+          </div>
+
+          <h2>1. Resumo Acumulado por Caixinha no Mês (${mes})</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Caixinha / Destino</th>
+                <th>Percentual Diário</th>
+                <th>Valor Acumulado no Mês</th>
+              </tr>
+            </thead>
+            <tbody>${resumoCaixasHTML}</tbody>
+          </table>
+
+          <h2>2. Extrato Detalhado dos Lançamentos Diários</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Entrada Bruta</th>
+                <th>Combustível</th>
+                <th>Reserva (5%)</th>
+                <th>Cartões (5%)</th>
+                <th>Seguro (3,33%)</th>
+                <th>DAS (3,33%)</th>
+                <th>Clenilson (5%)</th>
+                <th>Carla (5%)</th>
+                <th>Carro (10%)</th>
+                <th>Pró-labore (25%)</th>
+                <th>Líquido</th>
+              </tr>
+            </thead>
+            <tbody>${linhasExtratoHTML}</tbody>
+          </table>
+
+          <div class="footer">
+            Gerado automaticamente pelo sistema Miter Táxi em ${new Date().toLocaleString("pt-BR")}
+          </div>
+
+          <script>
+            window.onload = function() {
+              setTimeout(function() { window.print(); }, 300);
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    document.getElementById("btnDownloadPDFTop").addEventListener("click", gerarRelatorioPDF);
+    document.getElementById("btnDownloadPDFExtrato").addEventListener("click", gerarRelatorioPDF);
+    document.getElementById("btnDownloadPDFBackup").addEventListener("click", gerarRelatorioPDF);
+
+    // =========================================================================
+    // 8. ABAS, EXPORTAÇÃO CSV E BACKUP JSON
     // =========================================================================
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1337,10 +1587,11 @@
       reader.readAsText(file);
     });
 
-    document.getElementById("btnResetAll").addEventListener("click", () => {
+    document.getElementById("btnResetAll").addEventListener("click", async () => {
       if (!confirm("ATENÇÃO: Isso apagará todos os lançamentos salvos neste aparelho. Continuar?")) return;
       localStorage.removeItem(STORAGE_KEY);
-      db = loadDB();
+      db = defaultDB();
+      await saveToIDB(db);
       renderAll();
       showToast("Dados zerados.");
     });
