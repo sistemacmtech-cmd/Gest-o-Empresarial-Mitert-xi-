@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Miter Táxi" />
+  <title>Miter Táxi | Gestão Financeira & Caixinhas Automatizadas</title>
+
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --gold-dark: #d97706;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --pink: #ec4899;
+      --cyan: #06b6d4;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    /* Header Corporativo */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-bottom: 2px solid var(--gold);
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      background: var(--gold);
+      color: #0f172a;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #fff;
+    }
+
+    .brand .cnpj {
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .partners-badge {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .partners-badge strong {
+      color: #fff;
+    }
+
+    .mission-bar {
+      max-width: 1120px;
+      margin: 10px auto 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pill-auto {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    /* Container Principal */
+    .container {
+      max-width: 1120px;
+      margin: 18px auto;
+      padding: 0 14px;
+    }
+
+    /* Filtro de Período */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="date"],
+    input[type="month"],
+    input[type="number"],
+    input[type="text"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+    }
+
+    /* Navegação por Abas */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 11px 8px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #0f172a;
+      border-color: var(--gold);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #fff;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--gold);
+    }
+
+    .kpi-card.green::before { background: var(--green); }
+    .kpi-card.red::before { background: var(--red); }
+    .kpi-card.blue::before { background: var(--blue); }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-value {
+      font-size: 1.42rem;
+      font-weight: 900;
+      margin: 4px 0;
+      color: #fff;
+    }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Formulário Simplificado (Apenas 2 Inputs Manuais) */
+    .entry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .entry-grid {
+        grid-template-columns: 1fr;
+      }
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .field-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 12px;
+    }
+
+    .field-box label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+
+    .field-box input {
+      width: 100%;
+      font-size: 1.25rem;
+      font-weight: 800;
+      padding: 12px;
+    }
+
+    .field-hint {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* Pré-visualização Automática */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .preview-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .preview-item span {
+      color: var(--muted);
+    }
+
+    .preview-item strong {
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #0f172a;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Caixinhas Virtuais */
+    .boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .box-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .box-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #fff;
+    }
+
+    .box-pct {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .box-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .box-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .metric-val {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .metric-val.month {
+      color: #38bdf8;
+    }
+
+    /* Barra de Meta (Seguro R$ 125 e DAS R$ 86) */
+    .goal-wrap {
+      margin-top: 2px;
+    }
+
+    .goal-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .progress-bg {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--green));
+      transition: width 0.3s ease;
+    }
+
+    /* Gráficos Canvas */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+
+    canvas {
+      width: 100%;
+      height: 270px;
+      display: block;
+    }
+
+    /* Tabelas */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--gold);
+      font-weight: 800;
+      background: var(--surface-2);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--green);
+      color: #052e16;
+      font-weight: 800;
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🚖</div>
+        <div>
+          <h1>MITER TÁXI</h1>
+          <div class="cnpj">CNPJ: 42.661.028/0001-10</div>
+        </div>
+      </div>
+
+      <div class="partners-badge">
+        <div>Proprietário: <strong>Clenilson Miter</strong></div>
+        <div>Sócia (Contadora Parceira & Téc. Sistemas): <strong>Carla Miter</strong></div>
+      </div>
+    </div>
+
+    <div class="mission-bar">
+      <span>🎯 Objetivo: <strong>Gerar lucros, renda e rentabilidade</strong> com disciplina diária</span>
+      <span class="pill-auto">⚡ Rateio 100% Automático (71,66% em 9 Caixinhas)</span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Barra de Filtro de Data e Mês -->
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <label for="filterDate">📅 Dia:</label>
+        <input type="date" id="filterDate" />
+        <label for="filterMonth">📆 Mês:</label>
+        <input type="month" id="filterMonth" />
+      </div>
+      <div class="toolbar-group">
+        <button class="btn-secondary" id="btnToday">Hoje</button>
+        <button class="btn-secondary" id="btnInstall" style="display:none; border-color: var(--gold); color: var(--gold);">📲 Instalar App</button>
+      </div>
+    </div>
+
+    <!-- Navegação -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tab-lancamento">1. Lançamento & Caixinhas</button>
+      <button class="tab-btn" data-tab="tab-graficos">2. Gráficos & Rentabilidade</button>
+      <button class="tab-btn" data-tab="tab-extrato">3. Extrato Diário</button>
+      <button class="tab-btn" data-tab="tab-regras">4. Banco de Dados & Backup</button>
+    </nav>
+
+    <!-- ABA 1: LANÇAMENTO AUTOMÁTICO & CAIXINHAS -->
+    <section id="tab-lancamento" class="tab-panel active">
+
+      <!-- KPIs Principais -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Entrada Bruta (Dia / Mês)</div>
+          <div class="kpi-value" id="kpiBrutoDia">R$ 0,00</div>
+          <div class="kpi-sub">Acumulado no Mês: <strong id="kpiBrutoMes" style="color:#fff;">R$ 0,00</strong></div>
+        </div>
+
+        <div class="kpi-card red">
+          <div class="kpi-label">Combustível Manual (Dia / Mês)</div>
+          <div class="kpi-value" id="kpiCombDia" style="color:#f87171;">R$ 0,00</div>
+          <div class="kpi-sub">Acumulado no Mês: <strong id="kpiCombMes" style="color:#fca5a5;">R$ 0,00</strong></div>
+        </div>
+
+        <div class="kpi-card blue">
+          <div class="kpi-label">Total Caixinhas 71,66% (Dia / Mês)</div>
+          <div class="kpi-value" id="kpiCaixasDia" style="color:#38bdf8;">R$ 0,00</div>
+          <div class="kpi-sub">Acumulado no Mês: <strong id="kpiCaixasMes" style="color:#7dd3fc;">R$ 0,00</strong></div>
+        </div>
+
+        <div class="kpi-card green">
+          <div class="kpi-label">Saldo Líquido Operacional (Dia / Mês)</div>
+          <div class="kpi-value" id="kpiLiquidoDia" style="color:#34d399;">R$ 0,00</div>
+          <div class="kpi-sub">Sobra após Combustível e Caixinhas: <strong id="kpiLiquidoMes" style="color:#6ee7b7;">R$ 0,00</strong></div>
+        </div>
+      </div>
+
+      <!-- Formulário com APENAS 2 Campos Manuais -->
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ Registro Diário Simplificado (Somente 2 Campos Manuais)</span>
+          <span style="font-size:0.76rem; color:var(--gold);">Data vinculada ao filtro acima</span>
+        </div>
+
+        <form id="formEntrada">
+          <div class="entry-grid">
+            <div class="field-box">
+              <label for="inputBruto">1. Valor da Entrada Bruta do Dia (R$) *</label>
+              <input type="number" id="inputBruto" step="0.01" min="0.01" placeholder="Ex: 350.00" required />
+              <div class="field-hint">Base automática para o cálculo das 9 porcentagens.</div>
+            </div>
+
+            <div class="field-box">
+              <label for="inputCombustivel">2. Gasto com Combustível do Dia (R$) *</label>
+              <input type="number" id="inputCombustivel" step="0.01" min="0" placeholder="Ex: 80.00" required />
+              <div class="field-hint">Dedução direta diária informada manualmente.</div>
+            </div>
+          </div>
+
+          <div style="font-size:0.78rem; color:var(--muted); font-weight:700;">
+            PRÉ-VISUALIZAÇÃO AUTOMÁTICA DO RATEIO DESTE LANÇAMENTO:
+          </div>
+          <div class="preview-grid" id="previewGrid"></div>
+
+          <button type="submit" class="btn-primary">
+            ✅ Registrar Entrada e Distribuir Automaticamente nas 9 Caixinhas
+          </button>
+        </form>
+      </div>
+
+      <!-- 9 Caixinhas Virtuais -->
+      <div class="card-title" style="margin-top:8px;">
+        <span>🏦 Caixinhas Virtuais Automatizadas (Visão Diária & Mensal)</span>
+      </div>
+      <div class="boxes-grid" id="boxesGrid"></div>
+
+    </section>
+
+    <!-- ABA 2: GRÁFICOS & RENTABILIDADE -->
+    <section id="tab-graficos" class="tab-panel">
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-title">📊 Distribuição Mensal das Caixinhas (R$)</div>
+          <div class="canvas-wrap">
+            <canvas id="chartCaixinhas" width="500" height="290"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📈 Evolução Diária no Mês (Bruto x Líquido x Combustível)</div>
+          <div class="canvas-wrap">
+            <canvas id="chartEvolucao" width="500" height="290"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💡 Indicadores de Lucratividade & Metas Fixas (Miter Táxi)</div>
+        <div id="rentabilidadeResumo" style="font-size:0.88rem; color:#cbd5e1; display:grid; gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: EXTRATO DIÁRIO -->
+    <section id="tab-extrato" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>📋 Histórico de Lançamentos Diários (Mês Selecionado)</span>
+          <button class="btn-secondary" id="btnExportCSV">📥 Exportar Excel (CSV)</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Entrada Bruta</th>
+                <th>Combustível</th>
+                <th>Dízimo (10%)</th>
+                <th>Reserva (5%)</th>
+                <th>Cartões (5%)</th>
+                <th>Seguro (3,33%)</th>
+                <th>DAS (3,33%)</th>
+                <th>Clenilson (5%)</th>
+                <th>Carla (5%)</th>
+                <th>Desp. Carro (10%)</th>
+                <th>Pró-labore (25%)</th>
+                <th>Saldo Líquido</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaExtrato"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: BANCO DE DADOS & BACKUP -->
+    <section id="tab-regras" class="tab-panel">
+      <div class="card">
+        <div class="card-title">🗄️ Estrutura das 3 Tabelas Relacionais (Banco de Dados Local)</div>
+        <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
+          O sistema opera 100% offline usando <strong>localStorage</strong> estruturado em três tabelas interligadas:
+          <strong>1. Cadastro de Áreas e Regras</strong> (percentuais fixos e metas mensais),
+          <strong>2. Lançamentos Diários</strong> (entrada bruta e combustível manual) e
+          <strong>3. Movimentações das Caixinhas</strong> (rateio automático vinculado por ID do lançamento).
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Área / Destino</th>
+                <th>Regra Automática</th>
+                <th>Percentual</th>
+                <th>Meta Mensal Fixa</th>
+                <th>Finalidade</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaRegras"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💾 Backup, Restauração & Segurança de Dados</div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button class="btn-secondary" id="btnBackupJSON">⬇️ Baixar Backup (.JSON)</button>
+          <label class="btn-secondary" style="cursor:pointer;">
+            ⬆️ Restaurar Backup (.JSON)
+            <input type="file" id="inputRestoreJSON" accept=".json" style="display:none;" />
+          </label>
+          <button class="btn-danger" id="btnResetAll">🗑️ Zerar Todos os Dados</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast">Lançamento registrado com sucesso!</div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURAÇÃO PWA OFFLINE (MANIFEST + SERVICE WORKER EMBUTIDOS)
+    // =========================================================================
+    (function setupPWA() {
+      const manifest = {
+        name: "Miter Táxi - Gestão Financeira & Caixinhas",
+        short_name: "Miter Táxi",
+        description: "Automação diária de receitas, combustível e caixinhas da Miter Táxi (CNPJ 42.661.028/0001-10)",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0b1120",
+        theme_color: "#0f172a",
+        icons: [
+          {
+            src: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%230f172a'/><text x='96' y='122' font-size='96' text-anchor='middle'>🚖</text></svg>",
+            sizes: "192x192",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+          const CACHE_NAME = 'miter-taxi-v1';
+          self.addEventListener('install', e => self.skipWaiting());
+          self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+          self.addEventListener('fetch', e => {
+            e.respondWith(
+              fetch(e.request).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+
+      let deferredPrompt;
+      const btnInstall = document.getElementById("btnInstall");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        btnInstall.style.display = "inline-block";
+      });
+      btnInstall.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        btnInstall.style.display = "none";
+      });
+    })();
+
+    // =========================================================================
+    // 2. BANCO DE DADOS RELACIONAL (TABELA 1: REGRAS | TABELA 2: ENTRADAS | TABELA 3: RATEIOS)
+    // =========================================================================
+    const STORAGE_KEY = "miter_taxi_db_v2";
+
+    const TABELA_AREAS_REGRAS = [
+      { id: "dizimo", nome: "Dízimo", pct: 10.0, metaMensal: null, cor: "#f59e0b", desc: "10% ao dia sobre o valor da entrada bruta." },
+      { id: "reserva", nome: "Caixa Reserva", pct: 5.0, metaMensal: null, cor: "#10b981", desc: "5% ao dia retirado do caixa empresa para reserva." },
+      { id: "cartoes", nome: "Caixa Cartões", pct: 5.0, metaMensal: null, cor: "#ef4444", desc: "5% ao dia destinado a contas em atraso." },
+      { id: "seguro", nome: "Seguro do Carro", pct: 3.33, metaMensal: 125.00, cor: "#3b82f6", desc: "3,33% ao dia para pagamento mensal do seguro (Meta R$ 125,00)." },
+      { id: "das", nome: "DAS MEI", pct: 3.33, metaMensal: 86.00, cor: "#06b6d4", desc: "3,33% ao dia para pagamento mensal do DAS (Meta R$ 86,00)." },
+      { id: "clenilson", nome: "Clenilson Miter", pct: 5.0, metaMensal: null, cor: "#eab308", desc: "5% ao dia destinado ao proprietário da empresa." },
+      { id: "carla", nome: "Carla Miter (Sócia)", pct: 5.0, metaMensal: null, cor: "#ec4899", desc: "5% ao dia destinado à sócia contadora parceira e técnica de sistemas." },
+      { id: "carro", nome: "Despesas do Carro", pct: 10.0, metaMensal: null, cor: "#f97316", desc: "10% ao dia para manutenção e despesas do veículo." },
+      { id: "prolabore", nome: "Pró-labore / Reinvestimento", pct: 25.0, metaMensal: null, cor: "#8b5cf6", desc: "25% ao dia destinado e reinvestido na empresa." }
+    ];
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        areas: TABELA_AREAS_REGRAS,
+        entradas: [],   // Tabela 2: { id, data, bruto, combustivel, totalCaixas, liquido }
+        rateios: []     // Tabela 3: { id, entradaId, data, areaId, valor }
+      };
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    let db = loadDB();
+
+    // =========================================================================
+    // 3. UTILITÁRIOS DE FORMATAÇÃO E DATAS
+    // =========================================================================
+    const brl = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function todayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().slice(0, 10);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3000);
+    }
+
+    // Inicializa filtros de data
+    const filterDate = document.getElementById("filterDate");
+    const filterMonth = document.getElementById("filterMonth");
+    filterDate.value = todayISO();
+    filterMonth.value = todayISO().slice(0, 7);
+
+    filterDate.addEventListener("change", () => {
+      if (filterDate.value) filterMonth.value = filterDate.value.slice(0, 7);
+      renderAll();
+    });
+
+    filterMonth.addEventListener("change", () => {
+      if (filterMonth.value && !filterDate.value.startsWith(filterMonth.value)) {
+        filterDate.value = filterMonth.value + "-01";
+      }
+      renderAll();
+    });
+
+    document.getElementById("btnToday").addEventListener("click", () => {
+      const t = todayISO();
+      filterDate.value = t;
+      filterMonth.value = t.slice(0, 7);
+      renderAll();
+    });
+
+    // =========================================================================
+    // 4. CÁLCULO AUTOMÁTICO E PRÉ-VISUALIZAÇÃO EM TEMPO REAL
+    // =========================================================================
+    const inputBruto = document.getElementById("inputBruto");
+    const inputCombustivel = document.getElementById("inputCombustivel");
+    const previewGrid = document.getElementById("previewGrid");
+
+    function calcularDistribuicao(bruto, combustivel) {
+      const b = Math.max(0, Number(bruto) || 0);
+      const c = Math.max(0, Number(combustivel) || 0);
+      let somaCaixas = 0;
+      const itens = TABELA_AREAS_REGRAS.map((area) => {
+        const val = Number(((b * area.pct) / 100).toFixed(2));
+        somaCaixas += val;
+        return { areaId: area.id, nome: area.nome, pct: area.pct, valor: val };
+      });
+      somaCaixas = Number(somaCaixas.toFixed(2));
+      const liquido = Number((b - c - somaCaixas).toFixed(2));
+      return { bruto: b, combustivel: c, itens, somaCaixas, liquido };
+    }
+
+    function updatePreview() {
+      const calc = calcularDistribuicao(inputBruto.value, inputCombustivel.value);
+      let html = calc.itens.map(i => `
+        <div class="preview-item">
+          <span>${i.nome} (${String(i.pct).replace(".", ",")}%)</span>
+          <strong>${brl(i.valor)}</strong>
+        </div>
+      `).join("");
+
+      html += `
+        <div class="preview-item" style="border-color: var(--red);">
+          <span>Combustível (Manual)</span>
+          <strong style="color:#f87171;">- ${brl(calc.combustivel)}</strong>
+        </div>
+        <div class="preview-item" style="border-color: var(--green);">
+          <span>Saldo Líquido Operacional</span>
+          <strong style="color:#34d399;">${brl(calc.liquido)}</strong>
+        </div>
+      `;
+      previewGrid.innerHTML = html;
+    }
+
+    inputBruto.addEventListener("input", updatePreview);
+    inputCombustivel.addEventListener("input", updatePreview);
+    updatePreview();
+
+    // Salvar Lançamento Diário (Somente Entrada + Combustível -> Rateio Automático)
+    document.getElementById("formEntrada").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dataLanc = filterDate.value || todayISO();
+      const calc = calcularDistribuicao(inputBruto.value, inputCombustivel.value);
+
+      if (calc.bruto <= 0) {
+        alert("Informe um valor de entrada maior que zero.");
+        return;
+      }
+
+      const entradaId = "ent_" + Date.now();
+      db.entradas.push({
+        id: entradaId,
+        data: dataLanc,
+        bruto: calc.bruto,
+        combustivel: calc.combustivel,
+        totalCaixas: calc.somaCaixas,
+        liquido: calc.liquido
+      });
+
+      calc.itens.forEach((item, idx) => {
+        db.rateios.push({
+          id: "rat_" + Date.now() + "_" + idx,
+          entradaId,
+          data: dataLanc,
+          areaId: item.areaId,
+          valor: item.valor
+        });
+      });
+
+      saveDB(db);
+      inputBruto.value = "";
+      inputCombustivel.value = "";
+      updatePreview();
+      renderAll();
+      showToast("✅ Entrada e 9 caixinhas registradas automaticamente!");
+    });
+
+    function excluirEntrada(entradaId) {
+      if (!confirm("Deseja realmente excluir este lançamento e os rateios vinculados a ele?")) return;
+      db.entradas = db.entradas.filter(e => e.id !== entradaId);
+      db.rateios = db.rateios.filter(r => r.entradaId !== entradaId);
+      saveDB(db);
+      renderAll();
+      showToast("🗑️ Lançamento removido.");
+    }
+
+    // =========================================================================
+    // 5. RENDERIZAÇÃO DOS KPIs, CAIXINHAS, TABELAS E GRÁFICOS
+    // =========================================================================
+    function renderAll() {
+      const dia = filterDate.value;
+      const mes = filterMonth.value;
+
+      const entradasDia = db.entradas.filter(e => e.data === dia);
+      const entradasMes = db.entradas.filter(e => e.data.startsWith(mes));
+
+      const sumField = (arr, field) => arr.reduce((acc, item) => acc + (Number(item[field]) || 0), 0);
+
+      // KPIs
+      document.getElementById("kpiBrutoDia").textContent = brl(sumField(entradasDia, "bruto"));
+      document.getElementById("kpiBrutoMes").textContent = brl(sumField(entradasMes, "bruto"));
+
+      document.getElementById("kpiCombDia").textContent = brl(sumField(entradasDia, "combustivel"));
+      document.getElementById("kpiCombMes").textContent = brl(sumField(entradasMes, "combustivel"));
+
+      document.getElementById("kpiCaixasDia").textContent = brl(sumField(entradasDia, "totalCaixas"));
+      document.getElementById("kpiCaixasMes").textContent = brl(sumField(entradasMes, "totalCaixas"));
+
+      document.getElementById("kpiLiquidoDia").textContent = brl(sumField(entradasDia, "liquido"));
+      document.getElementById("kpiLiquidoMes").textContent = brl(sumField(entradasMes, "liquido"));
+
+      // Caixinhas (Diário e Mensal + Metas Seguro R$ 125 e DAS R$ 86)
+      const boxesGrid = document.getElementById("boxesGrid");
+      const totaisPorAreaMes = {};
+
+      boxesGrid.innerHTML = TABELA_AREAS_REGRAS.map(area => {
+        const valDia = db.rateios
+          .filter(r => r.data === dia && r.areaId === area.id)
+          .reduce((a, b) => a + b.valor, 0);
+
+        const valMes = db.rateios
+          .filter(r => r.data.startsWith(mes) && r.areaId === area.id)
+          .reduce((a, b) => a + b.valor, 0);
+
+        totaisPorAreaMes[area.id] = valMes;
+
+        let goalHTML = "";
+        if (area.metaMensal) {
+          const pctMeta = Math.min(100, (valMes / area.metaMensal) * 100);
+          const falta = Math.max(0, area.metaMensal - valMes);
+          goalHTML = `
+            <div class="goal-wrap">
+              <div class="goal-text">
+                <span>Meta Mensal: <strong>${brl(area.metaMensal)}</strong></span>
+                <span>${pctMeta >= 100 ? "✅ Meta atingida!" : "Falta " + brl(falta)}</span>
+              </div>
+              <div class="progress-bg">
+                <div class="progress-fill" style="width:${pctMeta.toFixed(1)}%"></div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="box-card" style="border-top: 3px solid ${area.cor};">
+            <div>
+              <div class="box-header">
+                <div class="box-title">${area.nome}</div>
+                <div class="box-pct">${String(area.pct).replace(".", ",")}% / dia</div>
+              </div>
+              <div class="box-desc" style="margin-top:4px;">${area.desc}</div>
+            </div>
+
+            <div class="box-metrics">
+              <div>
+                <span class="metric-label">Valor no Dia</span>
+                <span class="metric-val">${brl(valDia)}</span>
+              </div>
+              <div>
+                <span class="metric-label">Acumulado no Mês</span>
+                <span class="metric-val month">${brl(valMes)}</span>
+              </div>
+            </div>
+
+            ${goalHTML}
+          </div>
+        `;
+      }).join("");
+
+      // Tabela Extrato
+      const tbodyExtrato = document.getElementById("tabelaExtrato");
+      const entradasOrdenadas = [...entradasMes].sort((a, b) => b.data.localeCompare(a.data));
+      tbodyExtrato.innerHTML = entradasOrdenadas.length
+        ? entradasOrdenadas.map(ent => {
+            const getAreaVal = (areaId) => {
+              const r = db.rateios.find(x => x.entradaId === ent.id && x.areaId === areaId);
+              return r ? r.valor : 0;
+            };
+            const dataFmt = ent.data.split("-").reverse().join("/");
+            return `
+              <tr>
+                <td><strong>${dataFmt}</strong></td>
+                <td style="color:#fff; font-weight:700;">${brl(ent.bruto)}</td>
+                <td style="color:#f87171;">${brl(ent.combustivel)}</td>
+                <td>${brl(getAreaVal("dizimo"))}</td>
+                <td>${brl(getAreaVal("reserva"))}</td>
+                <td>${brl(getAreaVal("cartoes"))}</td>
+                <td>${brl(getAreaVal("seguro"))}</td>
+                <td>${brl(getAreaVal("das"))}</td>
+                <td>${brl(getAreaVal("clenilson"))}</td>
+                <td>${brl(getAreaVal("carla"))}</td>
+                <td>${brl(getAreaVal("carro"))}</td>
+                <td>${brl(getAreaVal("prolabore"))}</td>
+                <td style="color:#34d399; font-weight:800;">${brl(ent.liquido)}</td>
+                <td><button class="btn-danger" onclick="excluirEntrada('${ent.id}')">Excluir</button></td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="14" style="text-align:center; color:var(--muted); padding:18px;">Nenhum lançamento registrado neste mês.</td></tr>`;
+
+      // Tabela Regras (Banco de Dados)
+      document.getElementById("tabelaRegras").innerHTML = TABELA_AREAS_REGRAS.map(a => `
+        <tr>
+          <td><strong>${a.nome}</strong></td>
+          <td>Percentual Fixo Automático sobre Entrada Bruta</td>
+          <td style="color:var(--gold); font-weight:800;">${String(a.pct).replace(".", ",")}%</td>
+          <td>${a.metaMensal ? brl(a.metaMensal) : "Acumulativo"}</td>
+          <td style="color:var(--muted);">${a.desc}</td>
+        </tr>
+      `).join("");
+
+      // Resumo Rentabilidade
+      const brutoMes = sumField(entradasMes, "bruto");
+      const combMes = sumField(entradasMes, "combustivel");
+      const liqMes = sumField(entradasMes, "liquido");
+      const eficienciaComb = brutoMes > 0 ? ((combMes / brutoMes) * 100).toFixed(1) : "0.0";
+      const margemLiquida = brutoMes > 0 ? ((liqMes / brutoMes) * 100).toFixed(1) : "0.0";
+
+      document.getElementById("rentabilidadeResumo").innerHTML = `
+        <div>• <strong>Índice de Gasto com Combustível no Mês:</strong> ${eficienciaComb}% da receita bruta (${brl(combMes)}).</div>
+        <div>• <strong>Provisão Automática de Obrigações & Crescimento (71,66%):</strong> ${brl(sumField(entradasMes, "totalCaixas"))} distribuídos entre Dízimo, Sócios, Reserva, Cartões, Seguro, DAS, Carro e Pró-labore.</div>
+        <div>• <strong>Margem Operacional Livre no Mês:</strong> ${margemLiquida}% (${brl(liqMes)}).</div>
+      `;
+
+      renderCharts(totaisPorAreaMes, entradasMes);
+    }
+
+    // =========================================================================
+    // 6. GRÁFICOS NATIVOS EM CANVAS (100% OFFLINE, SEM DEPENDÊNCIAS EXTERNAS)
+    // =========================================================================
+    function renderCharts(totaisPorAreaMes, entradasMes) {
+      // Gráfico 1: Barras Horizontais das Caixinhas no Mês
+      const c1 = document.getElementById("chartCaixinhas");
+      const ctx1 = c1.getContext("2d");
+      ctx1.clearRect(0, 0, c1.width, c1.height);
+
+      const maxVal = Math.max(10, ...Object.values(totaisPorAreaMes));
+      const padLeft = 145;
+      const padRight = 75;
+      const barAreaW = c1.width - padLeft - padRight;
+      const rowH = (c1.height - 20) / TABELA_AREAS_REGRAS.length;
+
+      ctx1.font = "bold 11px sans-serif";
+      TABELA_AREAS_REGRAS.forEach((area, i) => {
+        const val = totaisPorAreaMes[area.id] || 0;
+        const y = 12 + i * rowH;
+        const w = (val / maxVal) * barAreaW;
+
+        ctx1.fillStyle = "#cbd5e1";
+        ctx1.textAlign = "right";
+        ctx1.fillText(area.nome, padLeft - 10, y + 14);
+
+        ctx1.fillStyle = "#1e293b";
+        ctx1.fillRect(padLeft, y + 2, barAreaW, 16);
+
+        ctx1.fillStyle = area.cor;
+        ctx1.fillRect(padLeft, y + 2, Math.max(2, w), 16);
+
+        ctx1.fillStyle = "#fff";
+        ctx1.textAlign = "left";
+        ctx1.fillText(brl(val), padLeft + barAreaW + 8, y + 14);
+      });
+
+      // Gráfico 2: Colunas Agrupadas por Dia no Mês
+      const c2 = document.getElementById("chartEvolucao");
+      const ctx2 = c2.getContext("2d");
+      ctx2.clearRect(0, 0, c2.width, c2.height);
+
+      const porDia = {};
+      entradasMes.forEach(e => {
+        if (!porDia[e.data]) porDia[e.data] = { bruto: 0, comb: 0, liq: 0 };
+        porDia[e.data].bruto += e.bruto;
+        porDia[e.data].comb += e.combustivel;
+        porDia[e.data].liq += e.liquido;
+      });
+
+      const dias = Object.keys(porDia).sort().slice(-10);
+      if (!dias.length) {
+        ctx2.fillStyle = "#94a3b8";
+        ctx2.font = "13px sans-serif";
+        ctx2.textAlign = "center";
+        ctx2.fillText("Registre lançamentos diários para visualizar o gráfico.", c2.width / 2, c2.height / 2);
+        return;
+      }
+
+      const maxDia = Math.max(10, ...dias.map(d => porDia[d].bruto));
+      const chartH = c2.height - 55;
+      const colGroupW = (c2.width - 40) / dias.length;
+
+      // Legenda
+      ctx2.font = "bold 11px sans-serif";
+      ctx2.fillStyle = "#f59e0b"; ctx2.fillRect(20, 8, 10, 10); ctx2.fillText("Bruto", 34, 17);
+      ctx2.fillStyle = "#ef4444"; ctx2.fillRect(85, 8, 10, 10); ctx2.fillText("Combustível", 99, 17);
+      ctx2.fillStyle = "#10b981"; ctx2.fillRect(180, 8, 10, 10); ctx2.fillText("Líquido", 194, 17);
+
+      dias.forEach((d, idx) => {
+        const item = porDia[d];
+        const baseX = 24 + idx * colGroupW;
+        const bw = Math.min(12, (colGroupW - 8) / 3);
+
+        const hBruto = (item.bruto / maxDia) * chartH;
+        const hComb = (item.comb / maxDia) * chartH;
+        const hLiq = Math.max(0, (item.liq / maxDia) * chartH);
+
+        ctx2.fillStyle = "#f59e0b";
+        ctx2.fillRect(baseX, 30 + (chartH - hBruto), bw, hBruto);
+
+        ctx2.fillStyle = "#ef4444";
+        ctx2.fillRect(baseX + bw + 2, 30 + (chartH - hComb), bw, hComb);
+
+        ctx2.fillStyle = "#10b981";
+        ctx2.fillRect(baseX + (bw + 2) * 2, 30 + (chartH - hLiq), bw, hLiq);
+
+        ctx2.fillStyle = "#94a3b8";
+        ctx2.font = "10px sans-serif";
+        ctx2.textAlign = "center";
+        ctx2.fillText(d.slice(8, 10) + "/" + d.slice(5, 7), baseX + bw * 1.5, c2.height - 8);
+      });
+    }
+
+    // =========================================================================
+    // 7. ABAS, EXPORTAÇÃO CSV E BACKUP JSON
+    // =========================================================================
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        renderAll();
+      });
+    });
+
+    document.getElementById("btnExportCSV").addEventListener("click", () => {
+      const mes = filterMonth.value;
+      const lista = db.entradas.filter(e => e.data.startsWith(mes));
+      if (!lista.length) return alert("Sem dados neste mês para exportar.");
+
+      const header = [
+        "Data", "Entrada Bruta", "Combustivel", "Dizimo (10%)", "Caixa Reserva (5%)",
+        "Caixa Cartoes (5%)", "Seguro Carro (3.33%)", "DAS MEI (3.33%)",
+        "Clenilson Miter (5%)", "Carla Miter (5%)", "Despesas Carro (10%)",
+        "Pro-labore (25%)", "Saldo Liquido"
+      ];
+
+      const rows = lista.map(ent => {
+        const g = (id) => {
+          const r = db.rateios.find(x => x.entradaId === ent.id && x.areaId === id);
+          return r ? r.valor.toFixed(2).replace(".", ",") : "0,00";
+        };
+        return [
+          ent.data,
+          ent.bruto.toFixed(2).replace(".", ","),
+          ent.combustivel.toFixed(2).replace(".", ","),
+          g("dizimo"), g("reserva"), g("cartoes"), g("seguro"), g("das"),
+          g("clenilson"), g("carla"), g("carro"), g("prolabore"),
+          ent.liquido.toFixed(2).replace(".", ",")
+        ].join(";");
+      });
+
+      const csv = "\uFEFF" + [header.join(";"), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `MiterTaxi_Extrato_${mes}.csv`;
+      a.click();
+    });
+
+    document.getElementById("btnBackupJSON").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Backup_MiterTaxi_${todayISO()}.json`;
+      a.click();
+    });
+
+    document.getElementById("inputRestoreJSON").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.entradas && parsed.rateios) {
+            db = parsed;
+            saveDB(db);
+            renderAll();
+            showToast("✅ Backup restaurado com sucesso!");
+          } else {
+            alert("Arquivo JSON inválido.");
+          }
+        } catch (err) {
+          alert("Erro ao ler arquivo de backup.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btnResetAll").addEventListener("click", () => {
+      if (!confirm("ATENÇÃO: Isso apagará todos os lançamentos salvos neste aparelho. Continuar?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      db = loadDB();
+      renderAll();
+      showToast("Dados zerados.");
+    });
+
+    // Inicializa tela
+    renderAll();
+  </script>
+</body>
+</html>
