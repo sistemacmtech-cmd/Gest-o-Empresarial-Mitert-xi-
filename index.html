@@ -340,7 +340,7 @@
     /* Pré-visualização Automática */
     .preview-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 8px;
       margin: 14px 0;
     }
@@ -354,6 +354,7 @@
       justify-content: space-between;
       align-items: center;
       font-size: 0.8rem;
+      gap: 6px;
     }
 
     .preview-item span {
@@ -363,6 +364,7 @@
     .preview-item strong {
       color: #fff;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .btn-primary {
@@ -498,7 +500,7 @@
       color: #38bdf8;
     }
 
-    /* Barra de Meta (Seguro R$ 125 e DAS R$ 86) */
+    /* Barra de Meta (Seguro R$ 125,10 e DAS R$ 86,10) */
     .goal-wrap {
       margin-top: 2px;
     }
@@ -671,7 +673,7 @@
         </div>
 
         <div class="kpi-card blue">
-          <div class="kpi-label">Total Caixinhas 61,66% (Dia / Mês)</div>
+          <div class="kpi-label">Total Caixinhas (55% + R$ 7,04/dia)</div>
           <div class="kpi-value" id="kpiCaixasDia" style="color:#38bdf8;">R$ 0,00</div>
           <div class="kpi-sub">Acumulado no Mês: <strong id="kpiCaixasMes" style="color:#7dd3fc;">R$ 0,00</strong></div>
         </div>
@@ -695,7 +697,7 @@
             <div class="field-box">
               <label for="inputBruto">1. Valor da Entrada Bruta do Dia (R$) *</label>
               <input type="number" id="inputBruto" step="0.01" min="0.01" placeholder="Ex: 350.00" required />
-              <div class="field-hint">Base automática para o cálculo das 8 porcentagens.</div>
+              <div class="field-hint">Calcula automaticamente as 6 caixinhas percentuais (55%) + R$ 4,17 (Seguro) + R$ 2,87 (DAS).</div>
             </div>
 
             <div class="field-box">
@@ -767,8 +769,8 @@
                 <th>Combustível</th>
                 <th>Reserva (5%)</th>
                 <th>Cartões (5%)</th>
-                <th>Seguro (3,33%)</th>
-                <th>DAS (3,33%)</th>
+                <th>Seguro (R$ 4,17)</th>
+                <th>DAS (R$ 2,87)</th>
                 <th>Clenilson (5%)</th>
                 <th>Carla (5%)</th>
                 <th>Desp. Carro (10%)</th>
@@ -796,9 +798,9 @@
             <thead>
               <tr>
                 <th>Área / Destino</th>
-                <th>Regra Automática</th>
-                <th>Percentual</th>
-                <th>Meta Mensal Fixa</th>
+                <th>Tipo de Regra Automática</th>
+                <th>Valor / Percentual Diário</th>
+                <th>Meta Mensal Fixa (30 dias)</th>
                 <th>Finalidade</th>
               </tr>
             </thead>
@@ -854,7 +856,7 @@
 
       if ("serviceWorker" in navigator) {
         const swCode = `
-          const CACHE_NAME = 'miter-taxi-v3';
+          const CACHE_NAME = 'miter-taxi-v4';
           self.addEventListener('install', e => self.skipWaiting());
           self.addEventListener('activate', e => e.waitUntil(clients.claim()));
           self.addEventListener('fetch', e => {
@@ -867,7 +869,6 @@
         navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
       }
 
-      // Solicita ao navegador/sistema operacional que nunca apague os dados salvos
       if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().then(granted => {
           const el = document.getElementById("storageStatus");
@@ -896,19 +897,19 @@
     // =========================================================================
     // 2. BANCO DE DADOS RELACIONAL COM DUPLA PERSISTÊNCIA (INDEXEDDB + LOCALSTORAGE)
     // =========================================================================
-    const STORAGE_KEY = "miter_taxi_db_v3";
-    const IDB_NAME = "MiterTaxiPermanentDB";
+    const STORAGE_KEY = "miter_taxi_db_v4";
+    const IDB_NAME = "MiterTaxiPermanentDB_v4";
     const IDB_STORE = "appState";
 
     const TABELA_AREAS_REGRAS = [
-      { id: "reserva", nome: "Caixa Reserva", pct: 5.0, metaMensal: null, cor: "#10b981", desc: "5% ao dia retirado do caixa empresa para reserva." },
-      { id: "cartoes", nome: "Caixa Cartões", pct: 5.0, metaMensal: null, cor: "#ef4444", desc: "5% ao dia destinado a contas em atraso." },
-      { id: "seguro", nome: "Seguro do Carro", pct: 3.33, metaMensal: 125.00, cor: "#3b82f6", desc: "3,33% ao dia para pagamento mensal do seguro (Meta R$ 125,00)." },
-      { id: "das", nome: "DAS MEI", pct: 3.33, metaMensal: 86.00, cor: "#06b6d4", desc: "3,33% ao dia para pagamento mensal do DAS (Meta R$ 86,00)." },
-      { id: "clenilson", nome: "Clenilson Miter", pct: 5.0, metaMensal: null, cor: "#eab308", desc: "5% ao dia destinado ao proprietário da empresa." },
-      { id: "carla", nome: "Carla Miter (Sócia)", pct: 5.0, metaMensal: null, cor: "#ec4899", desc: "5% ao dia destinado à sócia contadora parceira e técnica de sistemas." },
-      { id: "carro", nome: "Despesas do Carro", pct: 10.0, metaMensal: null, cor: "#f97316", desc: "10% ao dia para manutenção e despesas do veículo." },
-      { id: "prolabore", nome: "Pró-labore / Reinvestimento", pct: 25.0, metaMensal: null, cor: "#8b5cf6", desc: "25% ao dia destinado e reinvestido na empresa." }
+      { id: "reserva", nome: "Caixa Reserva", tipo: "pct", pct: 5.0, fixoDiario: 0, metaMensal: null, cor: "#10b981", desc: "5% ao dia retirado do caixa empresa para reserva." },
+      { id: "cartoes", nome: "Caixa Cartões", tipo: "pct", pct: 5.0, fixoDiario: 0, metaMensal: null, cor: "#ef4444", desc: "5% ao dia destinado a contas em atraso." },
+      { id: "seguro", nome: "Seguro do Carro", tipo: "fixo", pct: 0, fixoDiario: 4.17, metaMensal: 125.10, cor: "#3b82f6", desc: "R$ 4,17 fixos ao dia para totalizar R$ 125,10 no mês (30 dias)." },
+      { id: "das", nome: "DAS MEI", tipo: "fixo", pct: 0, fixoDiario: 2.87, metaMensal: 86.10, cor: "#06b6d4", desc: "R$ 2,87 fixos ao dia para totalizar R$ 86,10 no mês (30 dias)." },
+      { id: "clenilson", nome: "Clenilson Miter", tipo: "pct", pct: 5.0, fixoDiario: 0, metaMensal: null, cor: "#eab308", desc: "5% ao dia destinado ao proprietário da empresa." },
+      { id: "carla", nome: "Carla Miter (Sócia)", tipo: "pct", pct: 5.0, fixoDiario: 0, metaMensal: null, cor: "#ec4899", desc: "5% ao dia destinado à sócia contadora parceira e técnica de sistemas." },
+      { id: "carro", nome: "Despesas do Carro", tipo: "pct", pct: 10.0, fixoDiario: 0, metaMensal: null, cor: "#f97316", desc: "10% ao dia para manutenção e despesas do veículo." },
+      { id: "prolabore", nome: "Pró-labore / Reinvestimento", tipo: "pct", pct: 25.0, fixoDiario: 0, metaMensal: null, cor: "#8b5cf6", desc: "25% ao dia destinado e reinvestido na empresa." }
     ];
 
     function defaultDB() {
@@ -973,7 +974,6 @@
 
     let db = loadDBSync();
 
-    // Sincroniza e recupera do IndexedDB caso o localStorage tenha sido limpo pelo sistema
     (async function hydratePermanentDB() {
       const idbData = await loadFromIDB();
       if (idbData && Array.isArray(idbData.entradas)) {
@@ -989,7 +989,6 @@
       }
     })();
 
-    // Garante gravação imediata antes de fechar ou minimizar o app
     window.addEventListener("beforeunload", () => saveDB(db));
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") saveDB(db);
@@ -999,6 +998,12 @@
     // 3. UTILITÁRIOS DE FORMATAÇÃO E DATAS
     // =========================================================================
     const brl = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function formatRuleBadge(area) {
+      return area.tipo === "fixo"
+        ? `${brl(area.fixoDiario)} / dia`
+        : `${String(area.pct).replace(".", ",")}% / dia`;
+    }
 
     function todayISO() {
       const now = new Date();
@@ -1048,11 +1053,21 @@
       const b = Math.max(0, Number(bruto) || 0);
       const c = Math.max(0, Number(combustivel) || 0);
       let somaCaixas = 0;
+
       const itens = TABELA_AREAS_REGRAS.map((area) => {
-        const val = Number(((b * area.pct) / 100).toFixed(2));
+        let val = 0;
+        if (b > 0) {
+          val = area.tipo === "fixo"
+            ? Number(area.fixoDiario.toFixed(2))
+            : Number(((b * area.pct) / 100).toFixed(2));
+        }
         somaCaixas += val;
-        return { areaId: area.id, nome: area.nome, pct: area.pct, valor: val };
+        const regraLabel = area.tipo === "fixo"
+          ? `${brl(area.fixoDiario)}`
+          : `${String(area.pct).replace(".", ",")}%`;
+        return { areaId: area.id, nome: area.nome, regraLabel, valor: val };
       });
+
       somaCaixas = Number(somaCaixas.toFixed(2));
       const liquido = Number((b - c - somaCaixas).toFixed(2));
       return { bruto: b, combustivel: c, itens, somaCaixas, liquido };
@@ -1062,7 +1077,7 @@
       const calc = calcularDistribuicao(inputBruto.value, inputCombustivel.value);
       let html = calc.itens.map(i => `
         <div class="preview-item">
-          <span>${i.nome} (${String(i.pct).replace(".", ",")}%)</span>
+          <span>${i.nome} (${i.regraLabel})</span>
           <strong>${brl(i.valor)}</strong>
         </div>
       `).join("");
@@ -1119,7 +1134,7 @@
       inputCombustivel.value = "";
       updatePreview();
       renderAll();
-      showToast("✅ Salvo permanentemente! Mesmo saindo do app, tudo fica guardado.");
+      showToast("✅ Salvo permanentemente! Seguro (R$ 4,17) e DAS (R$ 2,87) descontados.");
     });
 
     function excluirEntrada(entradaId) {
@@ -1176,7 +1191,7 @@
           goalHTML = `
             <div class="goal-wrap">
               <div class="goal-text">
-                <span>Meta Mensal: <strong>${brl(area.metaMensal)}</strong></span>
+                <span>Meta 30 dias: <strong>${brl(area.metaMensal)}</strong></span>
                 <span>${pctMeta >= 100 ? "✅ Meta atingida!" : "Falta " + brl(falta)}</span>
               </div>
               <div class="progress-bg">
@@ -1191,7 +1206,7 @@
             <div>
               <div class="box-header">
                 <div class="box-title">${area.nome}</div>
-                <div class="box-pct">${String(area.pct).replace(".", ",")}% / dia</div>
+                <div class="box-pct">${formatRuleBadge(area)}</div>
               </div>
               <div class="box-desc" style="margin-top:4px;">${area.desc}</div>
             </div>
@@ -1244,8 +1259,8 @@
       document.getElementById("tabelaRegras").innerHTML = TABELA_AREAS_REGRAS.map(a => `
         <tr>
           <td><strong>${a.nome}</strong></td>
-          <td>Percentual Fixo Automático sobre Entrada Bruta</td>
-          <td style="color:var(--gold); font-weight:800;">${String(a.pct).replace(".", ",")}%</td>
+          <td>${a.tipo === "fixo" ? "Valor Fixo Diário Automático" : "Percentual Fixo sobre Entrada Bruta"}</td>
+          <td style="color:var(--gold); font-weight:800;">${formatRuleBadge(a)}</td>
           <td>${a.metaMensal ? brl(a.metaMensal) : "Acumulativo"}</td>
           <td style="color:var(--muted);">${a.desc}</td>
         </tr>
@@ -1259,7 +1274,7 @@
 
       document.getElementById("rentabilidadeResumo").innerHTML = `
         <div>• <strong>Índice de Gasto com Combustível no Mês:</strong> ${eficienciaComb}% da receita bruta (${brl(combMes)}).</div>
-        <div>• <strong>Provisão Automática de Obrigações & Crescimento (61,66%):</strong> ${brl(sumField(entradasMes, "totalCaixas"))} distribuídos entre Sócios, Reserva, Cartões, Seguro, DAS, Carro e Pró-labore.</div>
+        <div>• <strong>Provisão Automática das Caixinhas (55% + R$ 4,17 Seguro + R$ 2,87 DAS/dia):</strong> ${brl(sumField(entradasMes, "totalCaixas"))} distribuídos no mês.</div>
         <div>• <strong>Margem Operacional Livre no Mês:</strong> ${margemLiquida}% (${brl(liqMes)}).</div>
       `;
 
@@ -1373,11 +1388,11 @@
         const total = db.rateios
           .filter(r => r.data.startsWith(mes) && r.areaId === area.id)
           .reduce((a, b) => a + b.valor, 0);
-        const metaInfo = area.metaMensal ? ` (Meta: ${brl(area.metaMensal)})` : "";
+        const metaInfo = area.metaMensal ? ` (Meta 30 dias: ${brl(area.metaMensal)})` : "";
         return `
           <tr>
             <td><strong>${area.nome}</strong></td>
-            <td>${String(area.pct).replace(".", ",")}%</td>
+            <td>${formatRuleBadge(area)}</td>
             <td>${brl(total)}${metaInfo}</td>
           </tr>
         `;
@@ -1453,7 +1468,7 @@
           <div class="kpis">
             <div class="kpi"><span>Entrada Bruta no Mês</span><strong>${brl(brutoMes)}</strong></div>
             <div class="kpi"><span>Combustível no Mês</span><strong>${brl(combMes)}</strong></div>
-            <div class="kpi"><span>Total Caixinhas (61,66%)</span><strong>${brl(caixasMes)}</strong></div>
+            <div class="kpi"><span>Total Caixinhas no Mês</span><strong>${brl(caixasMes)}</strong></div>
             <div class="kpi"><span>Saldo Líquido Operacional</span><strong>${brl(liqMes)}</strong></div>
           </div>
 
@@ -1462,7 +1477,7 @@
             <thead>
               <tr>
                 <th>Caixinha / Destino</th>
-                <th>Percentual Diário</th>
+                <th>Regra Diária</th>
                 <th>Valor Acumulado no Mês</th>
               </tr>
             </thead>
@@ -1478,8 +1493,8 @@
                 <th>Combustível</th>
                 <th>Reserva (5%)</th>
                 <th>Cartões (5%)</th>
-                <th>Seguro (3,33%)</th>
-                <th>DAS (3,33%)</th>
+                <th>Seguro (R$ 4,17)</th>
+                <th>DAS (R$ 2,87)</th>
                 <th>Clenilson (5%)</th>
                 <th>Carla (5%)</th>
                 <th>Carro (10%)</th>
@@ -1529,7 +1544,7 @@
 
       const header = [
         "Data", "Entrada Bruta", "Combustivel", "Caixa Reserva (5%)",
-        "Caixa Cartoes (5%)", "Seguro Carro (3.33%)", "DAS MEI (3.33%)",
+        "Caixa Cartoes (5%)", "Seguro Carro (R$ 4,17)", "DAS MEI (R$ 2,87)",
         "Clenilson Miter (5%)", "Carla Miter (5%)", "Despesas Carro (10%)",
         "Pro-labore (25%)", "Saldo Liquido"
       ];
